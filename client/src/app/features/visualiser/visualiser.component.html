@@ -1,0 +1,132 @@
+<div class="page">
+  <header class="header">
+    <h1>Sorting analyser</h1>
+    <p class="lede">
+      Generate a trace on the server, then step or play through comparisons, swaps, and writes.
+    </p>
+  </header>
+
+  <section class="panel controls" aria-label="Sort controls">
+    <div class="row">
+      <label class="field">
+        <span>Algorithm</span>
+        <select name="algorithm" [(ngModel)]="algorithm" [disabled]="loading">
+          @for (a of algorithms; track a) {
+            <option [value]="a">{{ algorithmInfo[a].label }}</option>
+          }
+        </select>
+      </label>
+      <p class="hint">{{ algorithmInfo[algorithm].complexity }}</p>
+    </div>
+
+    <div class="row row-tight">
+      <label class="field">
+        <span>Array size ({{ size }})</span>
+        <input
+          type="range"
+          min="2"
+          max="200"
+          [(ngModel)]="size"
+          [disabled]="loading"
+        />
+      </label>
+      <label class="field">
+        <span>Seed</span>
+        <input type="number" [(ngModel)]="seed" [disabled]="loading" />
+      </label>
+      <button type="button" class="btn secondary" (click)="randomSeed()" [disabled]="loading">
+        Random seed
+      </button>
+      <button
+        type="button"
+        class="btn primary"
+        (click)="generate()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Generating…' : 'Generate trace' }}
+      </button>
+    </div>
+
+    @if (error) {
+      <p class="alert" role="alert">{{ error }}</p>
+    }
+  </section>
+
+  @if (trace) {
+    <section class="panel playback" aria-label="Playback">
+      <div class="row row-actions">
+        <button type="button" class="btn" (click)="firstStep()" [disabled]="stepIndex < 0">
+          Initial
+        </button>
+        <button type="button" class="btn" (click)="stepBack()" [disabled]="stepIndex < 0">
+          Step back
+        </button>
+        <button type="button" class="btn" (click)="togglePlay()">
+          {{ playing ? 'Pause' : 'Play' }}
+        </button>
+        <button type="button" class="btn" (click)="stepForward()" [disabled]="atEnd">
+          Step forward
+        </button>
+        <button
+          type="button"
+          class="btn"
+          (click)="lastStep()"
+          [disabled]="!trace.steps.length"
+        >
+          Final
+        </button>
+      </div>
+      <label class="field speed">
+        <span>Speed ({{ speedMs }} ms / step)</span>
+        <input type="range" min="5" max="400" [(ngModel)]="speedMs" />
+      </label>
+      <p class="meta">
+        @if (stepIndex < 0) {
+          Initial · {{ trace.steps.length }} steps total · Final:
+        } @else {
+          Step {{ stepIndex + 1 }} / {{ trace.steps.length }} · Final:
+        }
+        {{ trace.metrics.comparisons }} comparisons,
+        {{ trace.metrics.swaps }} swaps,
+        {{ trace.metrics.writes }} writes
+      </p>
+      <p class="meta subtle">
+        Now: {{ displayMetrics.comparisons }} comparisons,
+        {{ displayMetrics.swaps }} swaps,
+        {{ displayMetrics.writes }} writes
+      </p>
+    </section>
+  }
+
+  <section class="chart-wrap" aria-label="Array visualisation">
+    @if (!trace) {
+      <p class="placeholder">Generate a trace to see the array.</p>
+    } @else {
+      <div class="bars" role="img" [attr.aria-label]="'Array of ' + displayArray.length + ' values'">
+        @for (v of displayArray; track $index) {
+          <div class="bar-col">
+            <div
+              class="bar"
+              [class.bar--compare]="barState($index) === 'compare'"
+              [class.bar--swap]="barState($index) === 'swap'"
+              [class.bar--write]="barState($index) === 'write'"
+              [class.bar--partition]="barState($index) === 'partition'"
+              [class.bar--sorted]="barState($index) === 'sorted'"
+              [style.height.%]="(v / maxValue) * 100"
+            ></div>
+          </div>
+        }
+      </div>
+      @if (currentStep) {
+        <p class="step-label">
+          {{ currentStep.type | uppercase }}
+          @if (currentStep.indices?.length) {
+            · indices {{ (currentStep.indices ?? []).join(', ') }}
+          }
+        </p>
+      } @else {
+        <p class="step-label subtle">Initial array (before first operation)</p>
+      }
+    }
+  </section>
+</div>

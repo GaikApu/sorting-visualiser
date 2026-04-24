@@ -1,0 +1,17 @@
+{
+  "name": "sorting-analyser",
+  "private": true,
+  "description": "Sorting algorithm visualiser — Angular UI + Node trace API",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "server": "npm run dev --prefix server",
+    "client": "npm start --prefix client",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "test": "npm test --prefix server",
+    "test:all": "npm test --prefix server && npm test --prefix client -- --no-watch --browsers=ChromeHeadless"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
